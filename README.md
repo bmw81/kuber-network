@@ -27,6 +27,7 @@
 1. Описание [Deployment](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/) и примеры манифестов.
 2. Описание [Service](https://kubernetes.io/docs/concepts/services-networking/service/).
 3. Описание [Multitool](https://github.com/wbitt/Network-MultiTool).
+4. Описание [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/).
 
 ---
 
@@ -83,3 +84,63 @@ curl 192.168.0.114:30080
 ![Curl NodePort](./img/curl_ndprt.png)
 
 3. Предоставить манифест и Service в решении, а также скриншоты или вывод команды п.2.
+
+---
+
+### Задание 3: Настройка Ingress
+
+#### Задача
+
+Развернуть два приложения (`frontend` и `backend`) и обеспечить доступ к ним через Ingress по разным путям.
+
+#### Шаги выполнения
+
+1. **Развернуть два Deployment:**
+- [`frontend` (образ `nginx`)](./frontend.yml).
+- [`backend` (образ `wbitt/network-multitool`)](./backend.yml).
+```
+k apply -f frontend.yml
+k apply -f backend.yml
+k get pods
+```
+![Frontend & Backend status](./img/front_back_sts.png)
+
+2. **Создать Service** для каждого приложения.
+
+[Сервис для frontend](frontend_svc.yml)
+
+[Сервис для backend](backend_svc.yml)
+
+3. **Включить Ingress-контроллер:**
+```
+ microk8s enable ingress
+```
+
+4. **Создать Ingress**, который:
+- Открывает `frontend` по пути `/`.
+- Открывает `backend` по пути `/api`.
+
+[Файл Ingress](ingress.yml)
+[Файл middleware для удаления префикса в Traefic](middleware.yml)
+
+- Запуск служб:
+```
+k apply -f frontend.yml
+k apply -f backend.yml
+k apply -f frontend_svc.yml
+k apply -f backend_svc.yml
+k apply -f middleware.yml
+k apply -f ingress.yml
+k get pods
+k get svc
+k get ingress
+```
+- Тестирование доступности сервисов:
+```
+curl http://localhost/
+```
+![Ingress frontend](./img/ingrs_frtnd.png)
+```
+curl http://localhost/api
+```
+![Ingress backend](./img/ingrs_bcknd.png)

@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-svc
+spec:
+  ports:
+    - name: multitool
+      port: 9002            # Порт сервиса
+      targetPort: 80        # Порт Nginx
+  selector:
+    app: backend
